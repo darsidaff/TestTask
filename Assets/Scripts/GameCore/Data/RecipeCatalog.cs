@@ -9,4 +9,14 @@ public class RecipeCatalog : ScriptableObject
     public IReadOnlyList<RecipeData> Recipes => _recipes;
 
     public RecipeData GetRecipeForProduct(string resourceId) => _recipes.Find(r => r.ResultResourceId == resourceId);
+
+
+#if UNITY_EDITOR
+    public static RecipeCatalog CreateForTest(List<RecipeData> testRecipes)
+    {
+        var catalog = CreateInstance<RecipeCatalog>();
+        catalog._recipes = testRecipes;
+        return catalog;
+    }
+#endif
 }

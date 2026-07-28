@@ -10,6 +10,14 @@ public class RecipeData
     [SerializeField] [Min(0.1f)] private float _craftTimeSeconds = 1.0f;
     [SerializeField] private List<IngredientRequirement> _ingredients = new();
 
+    public RecipeData(string resultResourceId, int resultAmount, float craftTimeSeconds, List<IngredientRequirement> ingredients)
+    {
+        _resultResourceId = resultResourceId;
+        _resultAmount = resultAmount;
+        _craftTimeSeconds = craftTimeSeconds;
+        _ingredients = ingredients;
+    }
+
     public string ResultResourceId => _resultResourceId;
     public int ResultAmount => _resultAmount;
     public float CraftTimeSeconds => _craftTimeSeconds;

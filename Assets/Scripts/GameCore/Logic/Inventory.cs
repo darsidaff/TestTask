@@ -66,6 +66,20 @@ public class Inventory : IDisposable
         return snapshot;
     }
 
+    public bool IsPlanStillValid(SuccessProductionPlan plan)
+    {
+        if (plan == null || plan.SnapshotAtCalculationTime == null) return false;
+
+        foreach (var pair in plan.SnapshotAtCalculationTime)
+        {
+            if (GetAmount(pair.Key) != pair.Value)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public void Dispose()
     {
         foreach (var property in _storage.Values)
