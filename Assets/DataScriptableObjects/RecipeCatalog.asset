@@ -14,10 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _recipes:
   - _resultResourceId: iron_ingot
-    _resultAmount: 1
+    _resultAmount: 2
     _craftTimeSeconds: 10
     _ingredients:
     - _resourceId: iron_ore
       _amount: 1
     - _resourceId: coal
+      _amount: 2
+  - _resultResourceId: iron_sword
+    _resultAmount: 1
+    _craftTimeSeconds: 5
+    _ingredients:
+    - _resourceId: iron_ingot
+      _amount: 3
+    - _resourceId: wood
+      _amount: 1
+  - _resultResourceId: weapon_rack
+    _resultAmount: 1
+    _craftTimeSeconds: 15
+    _ingredients:
+    - _resourceId: iron_sword
+      _amount: 2
+    - _resourceId: wood
       _amount: 2

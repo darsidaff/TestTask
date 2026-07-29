@@ -136,7 +136,7 @@ namespace FactorySimulator.UI
                 {
                     _currentCalculatedPlan = null;
                     _startProductionButton.interactable = false;
-                    _resultDetailsText.text = "<color=orange><b>Инвентарь на складе изменился!</b>\nПредыдущий расчёт плана устарел. Выполните повторный расчёт плана.</color>";
+                    _resultDetailsText.text = "Инвентарь на складе изменился!\nПредыдущий расчёт плана устарел. Выполните повторный расчёт плана.";
                 }
             }
         }
@@ -185,13 +185,13 @@ namespace FactorySimulator.UI
                 _currentCalculatedPlan = successPlan;
                 _startProductionButton.interactable = true;
 
-                string uiText = "<b><color=green>ПЛАН УСПЕШНО РАССЧИТАН</color></b>\n\n";
+                string uiText = "ПЛАН УСПЕШНО РАССЧИТАН\n\n";
                 uiText += "<b>ПОСЛЕДОВАТЕЛЬНОСТЬ ОПЕРАЦИЙ:</b>\n";
                 int index = 1;
                 foreach (var step in successPlan.Steps)
                 {
                     var res = _resourceCatalog.GetResource(step.ResourceId);
-                    uiText += $"{index++}. {res?.DisplayName} — запусков: {step.CraftCount} (Время: {step.TotalDuration:F1} сек)\n";
+                    uiText += $"{index++}. {res?.DisplayName} x {step.CraftCount} (Время: {step.TotalDuration:F1} сек)\n";
                 }
 
                 string spentText = "";
@@ -221,10 +221,10 @@ namespace FactorySimulator.UI
                 }
 
                 uiText += "\n-------------------------------------------\n";
-                uiText += "<b>ИТОГОВОЕ ИЗМЕНЕНИЕ ИНВЕНТАРЯ (ДЕЛЬТА):</b>\n";
-                if (!string.IsNullOrEmpty(spentText)) uiText += $"<color=red>Будет потрачено со склада:</color>\n{spentText}\n";
-                if (!string.IsNullOrEmpty(receivedText)) uiText += $"<color=green>Будет получено (Целевой результат):</color>\n{receivedText}\n";
-                if (!string.IsNullOrEmpty(surplusText)) uiText += $"<color=yellow>Останется в дополнительных излишках:</color>\n{surplusText}";
+                uiText += "<b>ИТОГОВОЕ ИЗМЕНЕНИЕ ИНВЕНТАРЯ:</b>\n";
+                if (!string.IsNullOrEmpty(spentText)) uiText += $"\n{spentText}";
+                if (!string.IsNullOrEmpty(receivedText)) uiText += $"\n{receivedText}";
+                if (!string.IsNullOrEmpty(surplusText)) uiText += $"\n{surplusText}";
 
                 _resultDetailsText.text = uiText;
             }
@@ -233,7 +233,7 @@ namespace FactorySimulator.UI
                 _currentCalculatedPlan = null;
                 _startProductionButton.interactable = false;
 
-                string uiText = "<b><color=red>ОШИБКА: НЕДОСТАТОЧНО БАЗОВЫХ РЕСУРСОВ</color></b>\n\n";
+                string uiText = "НЕДОСТАТОЧНО БАЗОВЫХ РЕСУРСОВ\n\n";
                 uiText += "Для создания цепочки производства на складе не хватает:\n";
                 foreach (var pair in missingPlan.MissingResources)
                 {
@@ -248,7 +248,7 @@ namespace FactorySimulator.UI
                 _currentCalculatedPlan = null;
                 _startProductionButton.interactable = false;
 
-                _resultDetailsText.text = $"<b><color=red>КРИТИЧЕСКАЯ ОШИБКА В ЦЕПОЧКЕ РЕЦЕПТОВ</color></b>\n\n{loopPlan.ErrorMessage}";
+                _resultDetailsText.text = $"КРИТИЧЕСКАЯ ОШИБКА В ЦЕПОЧКЕ РЕЦЕПТОВ\n\n{loopPlan.ErrorMessage}";
             }
         }
 

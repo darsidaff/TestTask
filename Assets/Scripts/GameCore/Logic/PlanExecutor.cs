@@ -109,10 +109,6 @@ public class PlanExecutor : IDisposable
             await UniTask.Yield(PlayerLoopTiming.Update, token);
         }
 
-        if (!_isDisposed)
-        {
-            _inventory.Add(step.ResourceId, step.CraftCount);
-        }
     }
 
     public void Dispose()
