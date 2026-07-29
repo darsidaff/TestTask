@@ -6,7 +6,8 @@ using System.Threading;
 public class PlanExecutor : IDisposable
 {
     private readonly Inventory _inventory;
-    private readonly CancellationTokenSource _cts = new();
+    private CancellationTokenSource _cts = new();
+    private bool _isDisposed = false;
 
     public ReactiveProperty<bool> IsPaused { get; } = new(false);
     public ReactiveProperty<bool> IsProcessing { get; } = new(false);
@@ -30,29 +31,60 @@ public class PlanExecutor : IDisposable
     {
         if (IsProcessing.Value) return;
 
+        if (!_inventory.IsPlanStillValid(plan))
+        {
+            CurrentTaskName.Value = "Ошибка: Инвентарь изменился, план устарел!";
+            return;
+        }
+
         IsProcessing.Value = true;
         IsPaused.Value = false;
         CurrentProgress.Value = 0f;
 
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+
         try
         {
+            foreach (var pair in plan.Delta)
+            {
+                if (pair.Value < 0)
+                {
+                    int amountToRemove = Math.Abs(pair.Value);
+                    _inventory.TryRemove(pair.Key, amountToRemove);
+                }
+            }
+
             foreach (var step in plan.Steps)
             {
-                CurrentTaskName.Value = $"Производство: {step.ResourceId} (x{step.CraftCount})";
-
+                CurrentTaskName.Value = $"Производство: {step.DisplayName} (x{step.CraftCount})";
                 await ExecuteStepAsync(step, _cts.Token);
+            }
+
+            foreach (var pair in plan.Delta)
+            {
+                if (pair.Value > 0)
+                {
+                    _inventory.Add(pair.Key, pair.Value);
+                }
             }
 
             CurrentTaskName.Value = "Все процессы успешно завершены!";
         }
         catch (OperationCanceledException)
         {
-            CurrentTaskName.Value = "Производство отменено.";
+            if (!_isDisposed)
+            {
+                CurrentTaskName.Value = "Производство отменено.";
+            }
         }
         finally
         {
-            IsProcessing.Value = false;
-            CurrentProgress.Value = 0f;
+            if (!_isDisposed)
+            {
+                IsProcessing.Value = false;
+                CurrentProgress.Value = 0f;
+            }
         }
     }
 
@@ -77,11 +109,15 @@ public class PlanExecutor : IDisposable
             await UniTask.Yield(PlayerLoopTiming.Update, token);
         }
 
-        _inventory.Add(step.ResourceId, step.CraftCount);
+        if (!_isDisposed)
+        {
+            _inventory.Add(step.ResourceId, step.CraftCount);
+        }
     }
 
     public void Dispose()
     {
+        _isDisposed = true;
         _cts.Cancel();
         _cts.Dispose();
         IsPaused.Dispose();

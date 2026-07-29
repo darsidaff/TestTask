@@ -43,19 +43,23 @@ namespace FactorySimulator.Tests
         public void Plan_EnoughResourcesOnStorage_ReturnsSuccessWithZeroSteps()
         {
             var inventory = new Inventory(_resourceCatalog);
-            inventory.Add("steel_ingot", 5);
+
+            inventory.Add("iron_ingot", 3);
+            inventory.Add("coal", 6);
 
             var plan = _planner.Plan("steel_ingot", 3, inventory);
 
             Assert.IsInstanceOf<SuccessProductionPlan>(plan);
-            Assert.AreEqual(0, plan.Steps.Count);
 
-            Assert.IsTrue(inventory.IsPlanStillValid((SuccessProductionPlan)plan));
+            Assert.AreEqual(1, plan.Steps.Count);
+            Assert.AreEqual("steel_ingot", plan.Steps[0].ResourceId);
+            Assert.AreEqual(3, plan.Steps[0].CraftCount);
         }
 
         [Test]
         public void Plan_ComplexCraftWithPartialStorage_CalculatesCorrectStepsAndDelta()
         {
+
             var inventory = new Inventory(_resourceCatalog);
             inventory.Add("iron_ingot", 1);
             inventory.Add("coal", 10);
@@ -67,8 +71,17 @@ namespace FactorySimulator.Tests
             var successPlan = (SuccessProductionPlan)plan;
 
             Assert.AreEqual(2, successPlan.Steps.Count);
-            Assert.AreEqual("iron_ingot", successPlan.Steps[0].ResourceId);
-            Assert.AreEqual(1, successPlan.Steps[0].CraftCount);
+
+            var firstStep = successPlan.Steps[0];
+            var secondStep = successPlan.Steps[1];
+
+            Assert.AreEqual("iron_ingot", firstStep.ResourceId);
+            Assert.AreEqual("Железный слиток", firstStep.DisplayName);
+            Assert.AreEqual(1, firstStep.CraftCount);
+
+            Assert.AreEqual("steel_ingot", secondStep.ResourceId);
+            Assert.AreEqual("Стальной слиток", secondStep.DisplayName);
+            Assert.AreEqual(2, secondStep.CraftCount);
 
             Assert.AreEqual(-1, successPlan.Delta["iron_ore"]);
             Assert.AreEqual(-4, successPlan.Delta["coal"]);

@@ -22,7 +22,7 @@ public class ProductionPlanner
 
         try
         {
-            CalculateRequirements(targetResourceId, targetAmount, virtualInventory, currentPath, rawSteps, missingResources);
+            CalculateRequirements(targetResourceId, targetAmount, virtualInventory, currentPath, rawSteps, missingResources, true);
         }
         catch (InvalidOperationException ex)
         {
@@ -61,17 +61,21 @@ public class ProductionPlanner
         Dictionary<string, int> virtualInventory,
         HashSet<string> currentPath,
         List<ExecutionStep> rawSteps,
-        Dictionary<string, int> missingResources)
+        Dictionary<string, int> missingResources,
+        bool isRootCall = false)
     {
         if (requiredAmount <= 0) return;
 
-        if (virtualInventory.TryGetValue(resourceId, out int available))
+        if (!isRootCall)
         {
-            int taken = Math.Min(available, requiredAmount);
-            virtualInventory[resourceId] -= taken;
-            requiredAmount -= taken;
+            if (virtualInventory.TryGetValue(resourceId, out int available))
+            {
+                int taken = Math.Min(available, requiredAmount);
+                virtualInventory[resourceId] -= taken;
+                requiredAmount -= taken;
+            }
         }
-
+            
         if (requiredAmount == 0) return;
 
         var resourceData = _resourceCatalog.GetResource(resourceId);
@@ -110,7 +114,9 @@ public class ProductionPlanner
 
         currentPath.Remove(resourceId);
 
-        rawSteps.Add(new ExecutionStep(resourceId, craftsNeeded, recipe.CraftTimeSeconds * craftsNeeded));
+        string displayName = resourceData != null ? resourceData.DisplayName : resourceId;
+
+        rawSteps.Add(new ExecutionStep(resourceId, displayName, craftsNeeded, recipe.CraftTimeSeconds * craftsNeeded));
 
         int totalProduced = craftsNeeded * recipe.ResultAmount;
         int surplus = totalProduced - requiredAmount;
@@ -133,7 +139,7 @@ public class ProductionPlanner
             }
             else
             {
-                collapsed.Add(new ExecutionStep(step.ResourceId, step.CraftCount, step.TotalDuration));
+                collapsed.Add(new ExecutionStep(step.ResourceId, step.DisplayName, step.CraftCount, step.TotalDuration));
                 indexMap[step.ResourceId] = collapsed.Count - 1;
             }
         }

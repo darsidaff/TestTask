@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _resources:
   - _id: iron_ore
-    _displayName: "\u0416\u0435\u043B\u0435\u0437\u043D\u044B\u0439 \u0441\u043B\u0438\u0442\u043E\u043A"
+    _displayName: "\u0416\u0435\u043B\u0435\u0437\u043D\u0430\u044F \u0440\u0443\u0434\u0430"
     _isBaseResource: 1
   - _id: coal
     _displayName: "\u0423\u0433\u043E\u043B\u044C"
